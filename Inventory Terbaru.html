@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Inventory</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { display: flex; min-height: 100vh; }
+        .sidebar { width: 240px; background-color: #0a1172; color: white; padding-top: 20px; flex-shrink: 0; overflow-y: auto; }
+        .sidebar a { color: white; text-decoration: none; display: block; padding: 10px 20px; transition: background-color: 0.3s ease; }
+        .sidebar a:hover { background-color: #39FF14; color: black; }
+        .content { flex-grow: 1; padding: 20px; background-color: #f8f9fa; overflow-x: auto; }
+        .table th, .table td { vertical-align: middle; }
+        .qty-input { width: 70px; }
+        .price-input, .total-input { width: 150px; }
+        .summary-table td { padding: 4px 8px; }
+        .percent-input { width: 60px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h4 class="text-center">Inventory</h4>
+        <a href="#" onclick="showSection('dashboard')">Dashboard</a>
+        <a href="#" onclick="showSection('dataProject')">Data Project</a>
+        <a href="#" onclick="showSection('dataBarang')">Data Barang</a>
+        <a href="#" onclick="showSection('dataTools')">Data Tools</a>
+        <a href="#" onclick="showSection('dataPeminjamTools')">Data Peminjam Tools</a>
+        <a href="#" onclick="showSection('dataSupplier')">Data Supplier</a>
+        <hr class="mx-3">
+        <a href="#" onclick="showSection('permintaanBarang')">Permintaan Barang</a>
+        <a href="#" onclick="showSection('listPermintaan')">List Permintaan</a>
+        <a href="#" onclick="showSection('pengirimanMaterial')">Pengiriman Material</a>
+        <a href="#" onclick="showSection('listPengiriman')">List Pengiriman Material</a>
+        <hr class="mx-3">
+        <a href="#" onclick="showSection('praPO')">Pra PO</a>
+        <a href="#" onclick="showSection('purchasingOrder')">Purchasing Order</a>
+        <a href="#" onclick="showSection('listPO')">List PO</a>
+        <a href="#" onclick="showSection('submitInvoice')">Submit Invoice Supplier</a>
+        <a href="#" onclick="showSection('listInvoice')">List Submit Inv Supplier</a>
+        <a href="#" onclick="showSection('daftarPO')">Status Pembayaran PO</a>
+        <a href="#" onclick="showSection('uploadPembayaran')">Upload Pembayaran</a>
+        <a href="#" onclick="showSection('listPpnMasukan')">List PPN Masukan</a>
+        <a href="#" onclick="showSection('listPph')">List PPH</a>
+        <hr class="mx-3">
+        <a href="#" onclick="showSection('stockAwal')">Stock Awal</a>
+        <a href="#" onclick="showSection('stockMasuk')">Stock Masuk</a>
+        <a href="#" onclick="showSection('stockKeluar')">Stock Keluar</a>
+        <a href="#" onclick="showSection('retur')">Retur</a>
+        <a href="#" onclick="showSection('resumeStock')">Resume Stock Gudang</a>
+        <hr class="mx-3">
+        <a href="#" onclick="showSection('pinjamTools')">Pinjam Tools</a>
+        <a href="#" onclick="showSection('listPinjamTools')">List Pinjam Tools</a>
+        <hr class="mx-3">
+        <a href="#" onclick="showSection('penandatangan')">Penandatangan</a>
+        <a href="#" onclick="showSection('cetakDokumen')">Cetak Dokumen</a>
+    </div>
+
+    <div class="content">
+        <div id="dashboard" style="display: none;"><h2 class="mb-4">📊 Dashboard</h2><div class="row g-3"><div class="col-md-3"><div class="card text-white bg-primary"><div class="card-body"><h5>Total Jenis Barang</h5><h3 id="dashboardTotalBarang">0</h3></div></div></div><div class="col-md-3"><div class="card text-white bg-success"><div class="card-body"><h5>Total Stok Tersedia</h5><h3 id="dashboardTotalStock">0</h3></div></div></div></div></div>
+        <div id="dataProject" style="display: none;"><h2 class="mb-4">📂 Data Project</h2><div class="card mb-4"><div class="card-header">Tambah Data Project</div><div class="card-body"><div class="row g-2"><div class="col-md-5"><input type="text" id="namaProject" class="form-control" placeholder="Masukkan nama project"></div><div class="col-md-5"><input type="text" id="lokasiProject" class="form-control" placeholder="Masukkan lokasi project"></div><div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahDataProject()">Tambah</button></div></div></div></div><div class="card"><div class="card-header">Daftar Project</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelProject"><thead class="table-dark"><tr><th>No</th><th>Nama Project</th><th>Lokasi Project</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="dataBarang" style="display: none;"><h2 class="mb-4">📦 Data Barang</h2><div class="card mb-4"><div class="card-header">Tambah Data Barang</div><div class="card-body"><div class="row g-2 align-items-center"><div class="col-md-5"><input type="text" id="namaBarang" class="form-control" placeholder="Masukkan nama barang" maxlength="80"></div><div class="col-md-3"><input type="text" id="typeBarang" class="form-control" placeholder="Masukkan Type/Merk" maxlength="50"></div><div class="col-md-2"><input type="file" id="fotoBarang" class="form-control" accept="image/*"></div><div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahDataBarang()">Tambah</button></div></div></div></div><div class="card"><div class="card-header">Daftar Barang</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelBarang"><thead class="table-dark"><tr><th>No</th><th>Nama Barang</th><th>Type/Merk</th><th>Stock Tersedia</th><th>Foto Barang</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="dataTools" style="display: none;"><h2 class="mb-4">🛠️ Data Tools</h2><div class="card mb-4"><div class="card-header">Tambah Data Tools</div><div class="card-body"><div class="row g-2"><div class="col-md-6"><input type="text" id="namaTools" class="form-control" placeholder="Masukkan nama tools"></div><div class="col-md-4"><input type="text" id="typeTools" class="form-control" placeholder="Masukkan Type/Merk"></div><div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahDataTools()">Tambah</button></div></div></div></div><div class="card"><div class="card-header">Daftar Tools</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelTools"><thead class="table-dark"><tr><th>No</th><th>Nama Tools</th><th>Type/Merk</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="dataPeminjamTools" style="display: none;"><h2 class="mb-4">👤 Data Peminjam Tools</h2><div class="card mb-4"><div class="card-header">Tambah Data Peminjam</div><div class="card-body"><div class="row g-2"><div class="col-md-4"><input type="text" id="namaPeminjamTools" class="form-control" placeholder="Masukkan nama peminjam"></div><div class="col-md-3"><input type="text" id="noHpPeminjam" class="form-control" placeholder="Masukkan No. HP"></div><div class="col-md-3"><input type="text" id="keteranganPeminjam" class="form-control" placeholder="Masukkan keterangan"></div><div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahDataPeminjamTools()">Tambah</button></div></div></div></div><div class="card"><div class="card-header">Daftar Peminjam Tools</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelPeminjamTools"><thead class="table-dark"><tr><th>No</th><th>Nama Peminjam</th><th>No. HP</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="dataSupplier" style="display: none;"><h2 class="mb-4">🏬 Data Supplier</h2><div class="card mb-4"><div class="card-header">Tambah Data Supplier</div><div class="card-body"><div class="row g-2"><div class="col-md-4"><input type="text" id="namaSupplier" class="form-control" placeholder="Masukkan nama supplier"></div><div class="col-md-4"><input type="text" id="alamatSupplier" class="form-control" placeholder="Masukkan alamat"></div><div class="col-md-2"><input type="email" id="emailSupplier" class="form-control" placeholder="Masukkan email"></div><div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahSupplier()">Tambah</button></div></div></div></div><div class="card"><div class="card-header">Daftar Supplier</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelSupplier"><thead class="table-dark"><tr><th>No</th><th>Nama Supplier</th><th>Alamat</th><th>Email</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="permintaanBarang" style="display: none;"><h2 class="mb-4">📝 Permintaan Barang</h2><div class="card"><div class="card-header">Formulir Permintaan Barang</div><div class="card-body"><div class="row g-3 mb-4"><div class="col-md-4"><label for="permintaanNo" class="form-label">No. Permintaan</label><input type="text" class="form-control" id="permintaanNo"></div><div class="col-md-4"><label for="permintaanTgl" class="form-label">Tanggal</label><input type="date" class="form-control" id="permintaanTgl"></div><div class="col-md-4"><label for="permintaanProject" class="form-label">Nama Project</label><input type="text" class="form-control" id="permintaanProject"></div><div class="col-md-4"><label for="permintaanOleh" class="form-label">Diminta Oleh</label><input type="text" class="form-control" id="permintaanOleh"></div></div><h5>Item Barang</h5><table class="table table-bordered" id="tabelItemPermintaan"><thead class="table-light"><tr><th>No</th><th>Nama Barang</th><th>Type/Merk</th><th style="width: 100px;">Qty</th><th style="width: 120px;">Satuan</th><th>Keterangan</th><th style="width: 80px;">Aksi</th></tr></thead><tbody></tbody></table><button class="btn btn-secondary btn-sm mt-2" onclick="tambahBarangPermintaan()">+ Tambah Barang</button></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitPermintaanBarang()">Submit Permintaan</button></div></div></div>
+        <div id="listPermintaan" style="display: none;"><h2 class="mb-4">📋 List Permintaan</h2><div class="card"><div class="card-header">Daftar Permintaan Barang</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListPermintaan"><thead class="table-dark"><tr><th>No</th><th>No. Permintaan</th><th>Tanggal</th><th>Nama Project</th><th>Diminta Oleh</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="pengirimanMaterial" style="display: none;"><h2 class="mb-4">🚚 Pengiriman Material</h2><div class="card"><div class="card-header">Formulir Pengiriman Material</div><div class="card-body"><div class="row g-3 mb-4"><div class="col-md-3"><label for="pengirimanNoSJ" class="form-label">No. Surat Jalan</label><input type="text" class="form-control" id="pengirimanNoSJ"></div><div class="col-md-3"><label for="pengirimanTgl" class="form-label">Tanggal Kirim</label><input type="date" class="form-control" id="pengirimanTgl"></div><div class="col-md-3"><label for="pengirimanProject" class="form-label">Nama Project</label><input type="text" class="form-control" id="pengirimanProject"></div><div class="col-md-3"><label for="pengirimanOleh" class="form-label">Dikirim Oleh</label><input type="text" class="form-control" id="pengirimanOleh"></div><div class="col-md-3"><label for="pengirimanKendaraan" class="form-label">No. Kendaraan</label><input type="text" class="form-control" id="pengirimanKendaraan"></div><div class="col-md-3"><label for="pengirimanRef" class="form-label">No. Permintaan / PO</label><input type="text" class="form-control" id="pengirimanRef"></div></div><h5>Item Barang</h5><table class="table table-bordered" id="tabelItemPengiriman"><thead class="table-light"><tr><th>No</th><th>Nama Barang</th><th>Type/Merk</th><th style="width: 100px;">Qty</th><th style="width: 120px;">Satuan</th><th>Keterangan</th><th style="width: 80px;">Aksi</th></tr></thead><tbody></tbody></table><button class="btn btn-secondary btn-sm mt-2" onclick="tambahBarangPengiriman()">+ Tambah Barang</button></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitPengirimanMaterial()">Submit Pengiriman</button></div></div></div>
+        <div id="listPengiriman" style="display: none;"><h2 class="mb-4">📑 List Pengiriman Material</h2><div class="card"><div class="card-header">Daftar Pengiriman Material</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListPengiriman"><thead class="table-dark"><tr><th>No</th><th>No. Surat Jalan</th><th>Tanggal Kirim</th><th>Nama Project</th><th>No. Kendaraan</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="praPO" style="display: none;"><h2 class="mb-4">🛒 Pra PO (Seleksi Item untuk Dibeli)</h2><div class="card"><div class="card-header">Pilih Item dari Permintaan Barang</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelPraPO"><thead class="table-dark"><tr><th><input type="checkbox" onclick="toggleAllPraPO(this)"></th><th>No. Permintaan</th><th>Nama Barang</th><th>Qty</th><th>Satuan</th><th>Project</th></tr></thead><tbody></tbody></table></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="buatDraftPO()">Buat Draft PO dari Item Terpilih</button></div></div></div>
+        <div id="purchasingOrder" style="display: none;"><h2 class="mb-4">📄 Purchasing Order</h2><div class="card"><div class="card-header">Formulir Purchasing Order</div><div class="card-body"><div class="row g-3 mb-3"><div class="col-md-3"><label for="poNo" class="form-label">No. PO</label><input type="text" class="form-control" id="poNo"></div><div class="col-md-3"><label for="poTgl" class="form-label">Tanggal PO</label><input type="date" class="form-control" id="poTgl"></div><div class="col-md-6"><label for="poSupplier" class="form-label">Supplier</label><select class="form-select" id="poSupplier"></select></div><div class="col-md-6"><label for="poAlamatKirim" class="form-label">Alamat Kirim</label><textarea class="form-control" id="poAlamatKirim" rows="2"></textarea></div><div class="col-md-6"><label for="poSyarat" class="form-label">Syarat Pembayaran</label><textarea class="form-control" id="poSyarat" rows="2"></textarea></div></div><h5>Item PO</h5><table class="table table-bordered" id="tabelItemPO"><thead class="table-light"><tr><th>No</th><th>Nama Barang</th><th>Type/Merk</th><th>Qty</th><th>Satuan</th><th>Harga Satuan</th><th>Jumlah</th></tr></thead><tbody></tbody></table><div class="row justify-content-end mt-3"><div class="col-md-5"><table class="table table-sm summary-table"><tr><td>Subtotal</td><td class="text-end" id="poSubtotal">Rp 0</td></tr><tr><td>PPN <input type="number" value="11" class="form-control form-control-sm percent-input" id="poPpnPercent" oninput="hitungTotalPO()"> %</td><td class="text-end" id="poPpnTotal">Rp 0</td></tr><tr><td class="fw-bold">Grand Total</td><td class="text-end fw-bold" id="poGrandTotal">Rp 0</td></tr></table></div></div></div><div class="card-footer text-end"><button class="btn btn-success" onclick="submitPO()">Submit & Simpan PO</button></div></div></div>
+        <div id="listPO" style="display: none;"><h2 class="mb-4">📚 List PO</h2><div class="card"><div class="card-header">Daftar Purchasing Order</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListPO"><thead class="table-dark"><tr><th>No</th><th>No. PO</th><th>Tanggal</th><th>Supplier</th><th>Grand Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="submitInvoice" style="display: none;"><h2 class="mb-4">🧾 Submit Invoice Supplier</h2><div class="card"><div class="card-header">Formulir Submit Invoice</div><div class="card-body"><div class="row g-3"><div class="col-md-4"><label for="invNo" class="form-label">No. Invoice Supplier</label><input type="text" class="form-control" id="invNo" placeholder="e.g., INV/2025/001"></div><div class="col-md-4"><label for="invTgl" class="form-label">Tanggal Invoice</label><input type="date" class="form-control" id="invTgl"></div><div class="col-md-4"><label for="invRefPO" class="form-label">Referensi No. PO</label><select class="form-select" id="invRefPO" onchange="updateInvoiceTotal(this.value)"></select></div><div class="col-md-4"><label for="invJatuhTempo" class="form-label">Tanggal Jatuh Tempo</label><input type="date" class="form-control" id="invJatuhTempo"></div><div class="col-md-4"><label for="invGrandTotal" class="form-label">Grand Total Invoice</label><input type="number" class="form-control" id="invGrandTotal" placeholder="Masukkan total tagihan"></div><div class="col-md-4"><label for="invFile" class="form-label">Upload File (PDF/JPG)</label><input type="file" class="form-control" id="invFile"></div></div></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitInvoiceData()">Submit Invoice</button></div></div></div>
+        <div id="listInvoice" style="display: none;"><h2 class="mb-4">📄 List Submit Invoice Supplier</h2><div class="card"><div class="card-header">Daftar Invoice Masuk</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListInvoice"><thead class="table-dark"><tr><th>No</th><th>No. Invoice</th><th>Tanggal</th><th>No. PO Referensi</th><th>Supplier</th><th class="text-end">Grand Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="daftarPO" style="display: none;"><h2 class="mb-4">💰 Status Pembayaran PO</h2><div class="card"><div class="card-header">Daftar Status Pembayaran Seluruh PO</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelDaftarPO"><thead class="table-dark"><tr><th>No.</th><th>No. PO</th><th>Tanggal PO</th><th>Supplier</th><th class="text-end">Grand Total</th><th>Status Invoice</th><th>Status Pembayaran</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="uploadPembayaran" style="display: none;"><h2 class="mb-4">📤 Upload Pembayaran</h2><div class="card"><div class="card-header">Formulir Upload Bukti Pembayaran</div><div class="card-body"><div class="row g-3"><div class="col-md-6"><label for="payRefInvoice" class="form-label">Referensi No. Invoice</label><select class="form-select" id="payRefInvoice" onchange="kalkulasiPembayaran()"></select></div><div class="col-md-6"><label for="payTglBayar" class="form-label">Tanggal Bayar</label><input type="date" class="form-control" id="payTglBayar"></div><div class="col-md-12"><label class="form-label">Jumlah Tagihan Invoice</label><input type="text" class="form-control" id="payJumlahTagihan" readonly disabled></div><div class="col-md-12"><label class="form-label">Potongan PPh</label><div class="input-group"><input type="number" class="form-control" id="payTarifPph" placeholder="Tarif %" oninput="kalkulasiPembayaran()"><span class="input-group-text">%</span><input type="text" class="form-control" id="payPotonganPph" readonly disabled placeholder="Jumlah Potongan PPh"></div></div><div class="col-md-12"><label class="form-label fw-bold">Total Transfer</label><input type="text" class="form-control fw-bold bg-light" id="payTotalTransfer" readonly disabled></div><div class="col-md-4"><label for="payMetode" class="form-label">Metode Pembayaran</label><select id="payMetode" class="form-select"><option>Transfer Bank</option><option>Giro</option><option>Cash</option></select></div><div class="col-md-8"><label for="payFile" class="form-label">Upload Bukti Bayar</label><input type="file" class="form-control" id="payFile"></div></div></div><div class="card-footer text-end"><button class="btn btn-success" onclick="submitPembayaran()">Simpan Pembayaran</button></div></div></div>
+        <div id="listPpnMasukan" style="display: none;"><h2 class="mb-4">📊 List PPN Masukan</h2><div class="card"><div class="card-header">Daftar PPN Masukan dari PO yang Sudah Dibayar</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListPpn"><thead class="table-dark"><tr><th>No.</th><th>Tanggal PO</th><th>No. PO</th><th>No. Invoice</th><th>Supplier</th><th class="text-end">DPP</th><th class="text-end">PPN</th></tr></thead><tbody></tbody></table></div></div></div>
+        <div id="listPph" style="display: none;"><h2 class="mb-4">📈 List PPH</h2><div class="card"><div class="card-header">Daftar Potongan PPH dari Pembayaran</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelListPph"><thead class="table-dark"><tr><th>No.</th><th>Tgl Bayar</th><th>Ref. Invoice</th><th>Supplier</th><th class="text-end">Dasar Pengenaan (DPP)</th><th class="text-center">Tarif (%)</th><th class="text-end">Nilai PPh Dipotong</th></tr></thead><tbody></tbody></table></div></div></div>
+
+        <div id="stockAwal" style="display: none;"><h2 class="mb-4">📥 Stock Awal</h2><div class="card"><div class="card-header">Input Stock Awal Barang</div><div class="card-body"><div class="row g-3"><div class="col-md-6"><label for="saBarang" class="form-label">Pilih Barang</label><select class="form-select" id="saBarang"></select></div><div class="col-md-3"><label for="saTgl" class="form-label">Tanggal</label><input type="date" class="form-control" id="saTgl"></div><div class="col-md-3"><label for="saQty" class="form-label">Jumlah Stock Awal</label><input type="number" class="form-control" id="saQty" min="0"></div><div class="col-12"><label for="saKet" class="form-label">Keterangan</label><input type="text" class="form-control" id="saKet" value="Stock Opname Awal"></div></div></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitStockAwal()">Simpan Stock Awal</button></div></div></div>
+        <div id="stockMasuk" style="display: none;"><h2 class="mb-4">➡️ Stock Masuk</h2><div class="card"><div class="card-header">Pencatatan Barang Masuk dari Supplier</div><div class="card-body"><div class="row g-3 mb-3"><div class="col-md-6"><label for="smRefPO" class="form-label">Referensi No. PO</label><select class="form-select" id="smRefPO" onchange="handlePOSelectionForStockIn()"></select></div><div class="col-md-6"><label for="smTgl" class="form-label">Tanggal Masuk</label><input type="date" class="form-control" id="smTgl"></div></div><div id="smItemContainer"></div></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitStockMasuk()">Proses Barang Masuk</button></div></div></div>
+        <div id="stockKeluar" style="display: none;"><h2 class="mb-4">⬅️ Stock Keluar</h2><div class="card"><div class="card-header">Pencatatan Barang Keluar untuk Project</div><div class="card-body"><div class="row g-3 mb-3"><div class="col-md-6"><label for="skRefSJ" class="form-label">Referensi No. Surat Jalan</label><select class="form-select" id="skRefSJ" onchange="handleSJSelectionForStockOut()"></select></div><div class="col-md-6"><label for="skTgl" class="form-label">Tanggal Keluar</label><input type="date" class="form-control" id="skTgl"></div></div><div id="skItemContainer"></div></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitStockKeluar()">Proses Barang Keluar</button></div></div></div>
+        <div id="retur" style="display: none;"><h2 class="mb-4">🔄 Retur Barang</h2><div class="card"><div class="card-header">Formulir Retur Barang</div><div class="card-body"><div class="mb-3"><label class="form-label">Jenis Retur:</label><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="returJenis" id="returMasuk" value="Retur Masuk" checked><label class="form-check-label" for="returMasuk">Dari Proyek (Barang Masuk)</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="returJenis" id="returKeluar" value="Retur Keluar"><label class="form-check-label" for="returKeluar">Ke Supplier (Barang Keluar)</label></div></div><div class="row g-3"><div class="col-md-6"><label for="returBarang" class="form-label">Pilih Barang</label><select class="form-select" id="returBarang"></select></div><div class="col-md-3"><label for="returTgl" class="form-label">Tanggal Retur</label><input type="date" class="form-control" id="returTgl"></div><div class="col-md-3"><label for="returQty" class="form-label">Jumlah</label><input type="number" class="form-control" id="returQty" min="0"></div><div class="col-12"><label for="returKet" class="form-label">Keterangan</label><input type="text" class="form-control" id="returKet" placeholder="e.g. Sisa material, barang rusak"></div></div></div><div class="card-footer text-end"><button class="btn btn-primary" onclick="submitRetur()">Simpan Retur</button></div></div></div>
+        <div id="resumeStock" style="display: none;"><h2 class="mb-4">Warehouse Stock Resume</h2><div class="card mb-4"><div class="card-header">Ringkasan Stock Gudang</div><div class="card-body p-0"><table class="table table-striped mb-0" id="tabelResumeStock"><thead class="table-dark"><tr><th>No</th><th>Nama Barang</th><th>Type</th><th>Stock Akhir</th></tr></thead><tbody></tbody></table></div></div><div class="card"><div class="card-header"><div class="d-flex justify-content-between align-items-center"><span>Detail Kartu Stock</span><select class="form-select w-50" id="detailStockSelect" onchange="showStockDetail(this.value)"><option value="">-- Pilih Barang untuk Lihat Detail --</option></select></div></div><div class="card-body p-0"><table class="table table-bordered mb-0" id="tabelDetailStock"><thead class="table-light"><tr><th>Tanggal</th><th>Tipe Transaksi</th><th>Keterangan</th><th class="text-end">Masuk</th><th class="text-end">Keluar</th><th class="text-end">Saldo</th></tr></thead><tbody></tbody></table></div></div></div>
+
+        <div id="pinjamTools" style="display: none;">
+            <h2 class="mb-4">🔩 Pinjam Tools</h2>
+            <div class="card">
+                <div class="card-header">Formulir Peminjaman Tools</div>
+                <div class="card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4"><label for="pinjamPeminjam" class="form-label">Nama Peminjam</label><select id="pinjamPeminjam" class="form-select"></select></div>
+                        <div class="col-md-4"><label for="pinjamTgl" class="form-label">Tanggal Pinjam</label><input type="date" class="form-control" id="pinjamTgl"></div>
+                        <div class="col-md-4"><label for="pinjamTglKembali" class="form-label">Rencana Kembali</label><input type="date" class="form-control" id="pinjamTglKembali"></div>
+                    </div>
+                    <hr>
+                    <h5>Item Tools</h5>
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-md-6"><label for="pinjamItemTool" class="form-label">Pilih Tools</label><select id="pinjamItemTool" class="form-select"></select></div>
+                        <div class="col-md-2"><label for="pinjamItemQty" class="form-label">Jumlah</label><input type="number" id="pinjamItemQty" class="form-control" value="1" min="1"></div>
+                        <div class="col-md-4"><button class="btn btn-secondary w-100" onclick="tambahItemPinjam()">+ Tambah ke Daftar</button></div>
+                    </div>
+                    <table class="table table-bordered" id="tabelItemPinjam">
+                        <thead class="table-light"><tr><th>No</th><th>Nama Tools</th><th>Type/Merk</th><th>Qty</th><th>Aksi</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="card-footer text-end"><button class="btn btn-primary" onclick="submitPinjamTools()">Submit Peminjaman</button></div>
+            </div>
+        </div>
+        <div id="listPinjamTools" style="display: none;">
+            <h2 class="mb-4">📋 List Pinjam Tools</h2>
+            <div class="card">
+                <div class="card-header">Daftar Peminjaman Tools</div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0" id="tabelListPinjamTools">
+                        <thead class="table-dark"><tr><th>No</th><th>Nama Peminjam</th><th>Tgl Pinjam</th><th>Rencana Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="penandatangan" style="display: none;">
+            <h2 class="mb-4">✍️ Penandatangan</h2>
+            <div class="card mb-4">
+                <div class="card-header">Tambah Data Penandatangan</div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-5"><input type="text" id="namaPenandatangan" class="form-control" placeholder="Masukkan nama lengkap"></div>
+                        <div class="col-md-5"><input type="text" id="jabatanPenandatangan" class="form-control" placeholder="Masukkan jabatan"></div>
+                        <div class="col-md-2"><button class="btn btn-primary w-100" onclick="tambahPenandatangan()">Tambah</button></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">Daftar Penandatangan</div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0" id="tabelPenandatangan">
+                        <thead class="table-dark"><tr><th>No</th><th>Nama Lengkap</th><th>Jabatan</th><th>Aksi</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="cetakDokumen" style="display: none;">
+            <h2 class="mb-4">🖨️ Cetak Dokumen</h2>
+            <p>Fitur ini sedang dalam pengembangan.</p>
+        </div>
+        </div>
+
+    <div class="modal fade" id="modalDetail" tabindex="-1" aria-labelledby="modalDetailLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="modalDetailLabel">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+                <div class="modal-body"><div id="modalDetailContent"></div></div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- BAGIAN 1: FUNGSI UTAMA & NAVIGASI ---
+        function showSection(section) {
+            const allSections = [
+                "dashboard", "dataProject", "dataBarang", "dataTools", "dataPeminjamTools", "dataSupplier", "permintaanBarang", "listPermintaan", 
+                "pengirimanMaterial", "listPengiriman", "praPO", "purchasingOrder", "listPO", "submitInvoice", "listInvoice", "daftarPO", 
+                "uploadPembayaran", "listPpnMasukan", "listPph", "stockAwal", "stockMasuk", "stockKeluar", "retur", "resumeStock", 
+                "pinjamTools", "listPinjamTools", "penandatangan", "cetakDokumen"
+            ];
+            allSections.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.style.display = "none";
+            });
+            const activeElement = document.getElementById(section);
+            if (activeElement) activeElement.style.display = "block";
+
+            switch (section) {
+                case "dashboard": updateDashboard(); break;
+                case "dataBarang": updateTabelBarang(); break;
+                case "dataTools": updateTabelTools(); break;
+                case "dataPeminjamTools": updateTabelPeminjamTools(); break;
+                case "dataSupplier": updateTabelSupplier(); break;
+                case "listPermintaan": updateTabelListPermintaan(); break;
+                case "listPengiriman": updateTabelListPengiriman(); break;
+                case "praPO": updateTabelPraPO(); break;
+                case "purchasingOrder": populateFormPO(); break;
+                case "listPO": updateTabelListPO(); break;
+                case "submitInvoice": populateFormInvoice(); break;
+                case "listInvoice": updateTabelListInvoice(); break;
+                case "daftarPO": updateTabelDaftarPO(); break;
+                case "uploadPembayaran": populateFormPembayaran(); break;
+                case "listPpnMasukan": updateTabelListPpn(); break;
+                case "listPph": updateTabelListPph(); break;
+                case "stockAwal": populateFormStock('sa'); break;
+                case "stockMasuk": populateFormStockMasuk(); break;
+                case "stockKeluar": populateFormStockKeluar(); break;
+                case "retur": populateFormStock('retur'); break;
+                case "resumeStock": updateTabelResumeStock(); break;
+                // --- PANGGILAN FUNGSI BARU ---
+                case "pinjamTools": populateFormPinjamTools(); break;
+                case "listPinjamTools": updateTabelListPinjamTools(); break;
+                case "penandatangan": updateTabelPenandatangan(); break;
+            }
+        }
+
+        // --- BAGIAN 2: DATA STATIS & FUNGSI MASTER ---
+        let dataBarang = [
+            { id: 1, nama: 'Besi Beton', type: '12mm', stock: 10, foto: '' },
+            { id: 2, nama: 'Semen Tiga Roda', type: '50kg', stock: 50, foto: '' },
+            { id: 3, nama: 'Cat Tembok', type: 'Avian 5kg', stock: 0, foto: '' }
+        ];
+        let dataTools = [
+            { id: 1, nama: 'Bor Listrik', type: 'Bosch GSB 550'},
+            { id: 2, nama: 'Gerinda Tangan', type: 'Makita GA4030'},
+            { id: 3, nama: 'Mesin Las', type: 'Rhino 120A'}
+        ];
+        let dataPeminjamTools = [
+            { id: 1, nama: 'Andi (Mandor)', noHp: '081234567890', keterangan: 'Tim Lapangan A' },
+            { id: 2, nama: 'Budi (Teknisi)', noHp: '089876543210', keterangan: 'Tim Workshop' }
+        ];
+        let dataPenandatangan = [
+            { id: 1, nama: 'Ir. H. Setiawan', jabatan: 'Project Manager' },
+            { id: 2, nama: 'Ahmad Yani, S.T.', jabatan: 'Site Manager' }
+        ];
+        let dataPinjam = [
+            { id: 1, peminjamId: 1, tglPinjam: '2025-08-10', tglKembali: '2025-08-15', status: 'Sudah Kembali', items: [{ toolId: 1, nama: 'Bor Listrik', type: 'Bosch GSB 550', qty: 1 }] },
+            { id: 2, peminjamId: 2, tglPinjam: '2025-08-12', tglKembali: '2025-08-19', status: 'Dipinjam', items: [{ toolId: 2, nama: 'Gerinda Tangan', type: 'Makita GA4030', qty: 2 }, { toolId: 3, nama: 'Mesin Las', type: 'Rhino 120A', qty: 1 }] }
+        ];
+        let dataPO = [{
+            no: 'PO/2025/08/001', tanggal: '2025-08-15', supplier: 'CV. Baja Perkasa', status: 'Paid', statusPenerimaan: 'Sudah Diterima',
+            items: [ { id: 1, nama: 'Besi Beton', type: '12mm', qty: 50, satuan: 'Batang', harga: 75000, jumlah: 3750000 } ],
+            subtotal: 3750000, ppnPercent: 11, ppnTotal: 412500, grandTotal: 4162500
+        }];
+        let dataPengirimanMaterial = [{
+            no_sj: 'SJ/BKS/25/001', tanggal: '2025-08-15', project: 'Proyek Gedung Merdeka', status: 'Shipped', statusStock: 'Sudah Keluar',
+            items: [ { id: 2, nama: 'Semen Tiga Roda', type: '50kg', qty: 60, satuan: 'Sak' } ]
+        }];
+        let dataInvoices = [{ noInvoice: 'INV-BP-2508-01', refPO: 'PO/2025/08/001', grandTotal: 4162500, status: 'Paid' }];
+        let dataPembayaran = [{ refInvoice: 'INV-BP-2508-01', potonganPph: 75000, dasarPph: 3750000, tarifPph: 2, tglBayar: '2025-08-20' }];
+        let dataStockTransactions = [
+            { id: 1, tanggal: '2025-08-01', barangId: 1, tipe: 'Awal', qty: 5, keterangan: 'Stock Opname Awal Bulan'},
+            { id: 2, tanggal: '2025-08-21', barangId: 1, tipe: 'Masuk', qty: 50, keterangan: 'Penerimaan dari PO/2025/08/001'},
+            { id: 3, tanggal: '2025-08-22', barangId: 1, tipe: 'Keluar', qty: 40, keterangan: 'Pengiriman ke Proyek Gedung Merdeka'},
+            { id: 4, tanggal: '2025-08-23', barangId: 1, tipe: 'Retur Keluar', qty: 5, keterangan: 'Retur ke supplier CV. Baja Perkasa'},
+            { id: 5, tanggal: '2025-08-01', barangId: 2, tipe: 'Awal', qty: 100, keterangan: 'Stock Opname Awal Bulan'},
+            { id: 6, tanggal: '2025-08-16', barangId: 2, tipe: 'Keluar', qty: 60, keterangan: 'Pengiriman ke Proyek Gedung Merdeka - SJ/BKS/25/001'},
+            { id: 7, tanggal: '2025-08-17', barangId: 2, tipe: 'Retur Masuk', qty: 10, keterangan: 'Sisa material dari Proyek Gedung Merdeka'}
+        ];
+        
+        // --- Placeholder untuk fungsi-fungsi lama ---
+        function formatRupiah(a){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(a)}function updateDashboard(){}function updateTabelBarang(){}function tambahDataBarang(){}function hapusDataBarang(id){}function tambahDataProject(){}function updateTabelListPermintaan(){}function lihatDetailPermintaan(){}function resetFormPengiriman(){}function tambahBarangPengiriman(){}function hapusBarangPengiriman(){}function submitPengirimanMaterial(){}function updateTabelListPengiriman(){}function lihatDetailPengiriman(){}function updateTabelPraPO(){}function toggleAllPraPO(a){}function buatDraftPO(){}function populateFormPO(){}function hitungTotalPO(){}function submitPO(){}function updateTabelListPO(){}function lihatDetailPO(a){}function populateFormInvoice(){}function updateInvoiceTotal(a){}function submitInvoiceData(){}function updateTabelListInvoice(){}function lihatDetailInvoice(a){}function updateTabelDaftarPO(){}function populateFormPembayaran(){}function kalkulasiPembayaran(){}function submitPembayaran(){}function updateTabelListPpn(){}function updateTabelListPph(){}function resetFormPermintaan(){}function tambahBarangPermintaan(){}function hapusBarangPermintaan(a){}function submitPermintaanBarang(){}function tambahSupplier(){}function updateTabelSupplier(){}function hapusDataSupplier(id){}
+
+        // --- BAGIAN BARU: FUNGSI TOOLS & PENANDATANGAN ---
+        
+        // Data Tools
+        function tambahDataTools() {
+            const nama = document.getElementById('namaTools').value;
+            const type = document.getElementById('typeTools').value;
+            if (!nama || !type) return alert('Nama dan Type/Merk tools harus diisi.');
+            dataTools.push({ id: Date.now(), nama, type });
+            updateTabelTools();
+            document.getElementById('namaTools').value = '';
+            document.getElementById('typeTools').value = '';
+        }
+        function updateTabelTools() {
+            const tabelBody = document.querySelector("#tabelTools tbody");
+            tabelBody.innerHTML = '';
+            dataTools.forEach((tool, index) => {
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td>${tool.nama}</td><td>${tool.type}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="hapusDataTools(${tool.id})">Hapus</button></td>`;
+            });
+        }
+        function hapusDataTools(id) {
+            if (!confirm('Yakin ingin menghapus data ini?')) return;
+            dataTools = dataTools.filter(t => t.id !== id);
+            updateTabelTools();
+        }
+        
+        // Data Peminjam Tools
+        function tambahDataPeminjamTools() {
+            const nama = document.getElementById('namaPeminjamTools').value;
+            const noHp = document.getElementById('noHpPeminjam').value;
+            const keterangan = document.getElementById('keteranganPeminjam').value;
+            if (!nama) return alert('Nama peminjam harus diisi.');
+            dataPeminjamTools.push({ id: Date.now(), nama, noHp, keterangan });
+            updateTabelPeminjamTools();
+            document.getElementById('namaPeminjamTools').value = '';
+            document.getElementById('noHpPeminjam').value = '';
+            document.getElementById('keteranganPeminjam').value = '';
+        }
+        function updateTabelPeminjamTools() {
+            const tabelBody = document.querySelector("#tabelPeminjamTools tbody");
+            tabelBody.innerHTML = '';
+            dataPeminjamTools.forEach((p, index) => {
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td>${p.nama}</td><td>${p.noHp}</td><td>${p.keterangan}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="hapusDataPeminjamTools(${p.id})">Hapus</button></td>`;
+            });
+        }
+        function hapusDataPeminjamTools(id) {
+            if (!confirm('Yakin ingin menghapus data ini?')) return;
+            dataPeminjamTools = dataPeminjamTools.filter(p => p.id !== id);
+            updateTabelPeminjamTools();
+        }
+
+        // Penandatangan
+        function tambahPenandatangan() {
+            const nama = document.getElementById('namaPenandatangan').value;
+            const jabatan = document.getElementById('jabatanPenandatangan').value;
+            if (!nama || !jabatan) return alert('Nama dan Jabatan harus diisi.');
+            dataPenandatangan.push({ id: Date.now(), nama, jabatan });
+            updateTabelPenandatangan();
+            document.getElementById('namaPenandatangan').value = '';
+            document.getElementById('jabatanPenandatangan').value = '';
+        }
+        function updateTabelPenandatangan() {
+            const tabelBody = document.querySelector("#tabelPenandatangan tbody");
+            tabelBody.innerHTML = '';
+            dataPenandatangan.forEach((p, index) => {
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td>${p.nama}</td><td>${p.jabatan}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="hapusPenandatangan(${p.id})">Hapus</button></td>`;
+            });
+        }
+        function hapusPenandatangan(id) {
+            if (!confirm('Yakin ingin menghapus data ini?')) return;
+            dataPenandatangan = dataPenandatangan.filter(p => p.id !== id);
+            updateTabelPenandatangan();
+        }
+        
+        // Pinjam Tools & List
+        let itemsPinjamTemp = [];
+        function populateFormPinjamTools() {
+            document.getElementById('pinjamTgl').valueAsDate = new Date();
+            document.getElementById('pinjamTglKembali').valueAsDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // Default 7 hari
+
+            const peminjamSelect = document.getElementById('pinjamPeminjam');
+            peminjamSelect.innerHTML = '<option value="">-- Pilih Peminjam --</option>';
+            dataPeminjamTools.forEach(p => peminjamSelect.innerHTML += `<option value="${p.id}">${p.nama}</option>`);
+
+            const toolSelect = document.getElementById('pinjamItemTool');
+            toolSelect.innerHTML = '<option value="">-- Pilih Tools --</option>';
+            dataTools.forEach(t => toolSelect.innerHTML += `<option value="${t.id}">${t.nama} - ${t.type}</option>`);
+            
+            itemsPinjamTemp = [];
+            updateTabelItemPinjam();
+        }
+        function tambahItemPinjam() {
+            const toolId = parseInt(document.getElementById('pinjamItemTool').value);
+            const qty = parseInt(document.getElementById('pinjamItemQty').value);
+            const tool = dataTools.find(t => t.id === toolId);
+
+            if(!toolId || qty <= 0) return alert('Pilih tool dan masukkan jumlah dengan benar.');
+            if(itemsPinjamTemp.some(item => item.toolId === toolId)) return alert('Tool sudah ada di daftar.');
+
+            itemsPinjamTemp.push({ toolId: tool.id, nama: tool.nama, type: tool.type, qty });
+            updateTabelItemPinjam();
+        }
+        function hapusItemPinjam(toolId) {
+            itemsPinjamTemp = itemsPinjamTemp.filter(item => item.toolId !== toolId);
+            updateTabelItemPinjam();
+        }
+        function updateTabelItemPinjam() {
+            const tabelBody = document.querySelector("#tabelItemPinjam tbody");
+            tabelBody.innerHTML = '';
+            itemsPinjamTemp.forEach((item, index) => {
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td>${item.nama}</td><td>${item.type}</td><td>${item.qty}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="hapusItemPinjam(${item.toolId})">X</button></td>`;
+            });
+        }
+        function submitPinjamTools() {
+            const peminjamId = parseInt(document.getElementById('pinjamPeminjam').value);
+            if (!peminjamId || itemsPinjamTemp.length === 0) return alert('Pilih peminjam dan tambahkan minimal 1 tool.');
+
+            const newPinjam = {
+                id: Date.now(),
+                peminjamId: peminjamId,
+                tglPinjam: document.getElementById('pinjamTgl').value,
+                tglKembali: document.getElementById('pinjamTglKembali').value,
+                status: 'Dipinjam',
+                items: itemsPinjamTemp
+            };
+            dataPinjam.push(newPinjam);
+            alert('Peminjaman tools berhasil disimpan.');
+            showSection('listPinjamTools');
+        }
+        function updateTabelListPinjamTools() {
+            const tabelBody = document.querySelector("#tabelListPinjamTools tbody");
+            tabelBody.innerHTML = '';
+            dataPinjam.sort((a,b) => new Date(b.tglPinjam) - new Date(a.tglPinjam)).forEach((p, index) => {
+                const peminjam = dataPeminjamTools.find(pem => pem.id === p.peminjamId);
+                const statusBadge = p.status === 'Dipinjam' ? `<span class="badge bg-warning">Dipinjam</span>` : `<span class="badge bg-success">Sudah Kembali</span>`;
+                const actionBtn = p.status === 'Dipinjam' ? `<button class="btn btn-success btn-sm" onclick="tandaiKembali(${p.id})">Tandai Kembali</button>` : '';
+                
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td>
+                                 <td>${peminjam ? peminjam.nama : 'N/A'}</td>
+                                 <td>${p.tglPinjam}</td>
+                                 <td>${p.tglKembali}</td>
+                                 <td>${statusBadge}</td>
+                                 <td>
+                                     <button class="btn btn-info btn-sm" onclick="lihatDetailPinjam(${p.id})">Detail</button>
+                                     ${actionBtn}
+                                 </td>`;
+            });
+        }
+        function tandaiKembali(id) {
+            const pinjam = dataPinjam.find(p => p.id === id);
+            if (pinjam && confirm(`Tandai peminjaman oleh ${dataPeminjamTools.find(pem => pem.id === pinjam.peminjamId).nama} sudah kembali?`)) {
+                pinjam.status = 'Sudah Kembali';
+                updateTabelListPinjamTools();
+            }
+        }
+        function lihatDetailPinjam(id) {
+            const pinjam = dataPinjam.find(p => p.id === id);
+            const peminjam = dataPeminjamTools.find(pem => pem.id === pinjam.peminjamId);
+            let content = `<h5>Detail Peminjaman</h5>
+                           <p><strong>Peminjam:</strong> ${peminjam.nama}<br>
+                           <strong>Tanggal Pinjam:</strong> ${pinjam.tglPinjam}<br>
+                           <strong>Rencana Kembali:</strong> ${pinjam.tglKembali}</p>
+                           <h6>Item yang Dipinjam:</h6>
+                           <table class="table table-sm table-bordered">
+                               <thead><tr><th>No</th><th>Nama Tools</th><th>Qty</th></tr></thead><tbody>`;
+            pinjam.items.forEach((item, index) => {
+                content += `<tr><td>${index + 1}</td><td>${item.nama} - ${item.type}</td><td>${item.qty}</td></tr>`;
+            });
+            content += `</tbody></table>`;
+
+            document.getElementById('modalDetailLabel').innerText = 'Detail Peminjaman';
+            document.getElementById('modalDetailContent').innerHTML = content;
+            new bootstrap.Modal(document.getElementById('modalDetail')).show();
+        }
+
+
+        // --- BAGIAN STOCK MANAGEMENT (TIDAK DIUBAH) ---
+        function populateFormStock(formType) {
+            let selectId, dateId;
+            if(formType === 'sa') {
+                selectId = 'saBarang';
+                dateId = 'saTgl';
+            } else { // retur
+                selectId = 'returBarang';
+                dateId = 'returTgl';
+            }
+            const barangSelect = document.getElementById(selectId);
+            barangSelect.innerHTML = '<option value="">-- Pilih Barang --</option>';
+            dataBarang.forEach(b => {
+                barangSelect.innerHTML += `<option value="${b.id}">${b.nama} - ${b.type}</option>`;
+            });
+            document.getElementById(dateId).valueAsDate = new Date();
+        }
+        function submitStockAwal() {
+            const barangId = parseInt(document.getElementById('saBarang').value);
+            const qty = parseInt(document.getElementById('saQty').value);
+            if (!barangId || !qty || qty <= 0) return alert('Pilih barang dan isi jumlah dengan benar.');
+            const newTrans = {
+                id: dataStockTransactions.length + 1,
+                tanggal: document.getElementById('saTgl').value,
+                barangId: barangId,
+                tipe: 'Awal',
+                qty: qty,
+                keterangan: document.getElementById('saKet').value,
+            };
+            dataStockTransactions.push(newTrans);
+            alert('Stock awal berhasil disimpan.');
+            showSection('resumeStock');
+        }
+        function populateFormStockMasuk() {
+            document.getElementById('smTgl').valueAsDate = new Date();
+            const poSelect = document.getElementById('smRefPO');
+            poSelect.innerHTML = '<option value="">-- Pilih No. PO --</option>';
+            const availablePOs = dataPO.filter(po => po.statusPenerimaan !== 'Sudah Diterima');
+            availablePOs.forEach(po => {
+                poSelect.innerHTML += `<option value="${po.no}">${po.no} - ${po.supplier}</option>`;
+            });
+            document.getElementById('smItemContainer').innerHTML = '';
+        }
+        function handlePOSelectionForStockIn() {
+            const poNo = document.getElementById('smRefPO').value;
+            const po = dataPO.find(p => p.no === poNo);
+            const container = document.getElementById('smItemContainer');
+            if (!po) {
+                container.innerHTML = ''; return;
+            }
+            let tableHTML = `<h5 class="mt-3">Item Diterima</h5><table class="table table-bordered">
+                <thead class="table-light"><tr><th>Nama Barang</th><th>Qty PO</th><th>Qty Diterima</th></tr></thead><tbody>`;
+            po.items.forEach(item => {
+                tableHTML += `<tr><td>${item.nama} - ${item.type}</td><td>${item.qty} ${item.satuan}</td>
+                    <td><input type="number" class="form-control form-control-sm qty-input" data-id="${item.id}" value="${item.qty}" min="0"></td></tr>`;
+            });
+            tableHTML += '</tbody></table>';
+            container.innerHTML = tableHTML;
+        }
+        function submitStockMasuk() {
+            const poNo = document.getElementById('smRefPO').value;
+            const po = dataPO.find(p => p.no === poNo);
+            if (!po) return alert('Pilih PO terlebih dahulu.');
+            const inputs = document.querySelectorAll('#smItemContainer input');
+            inputs.forEach(input => {
+                const qty = parseInt(input.value);
+                if (qty > 0) {
+                    const barangId = parseInt(input.dataset.id);
+                    dataStockTransactions.push({
+                        id: dataStockTransactions.length + 1,
+                        tanggal: document.getElementById('smTgl').value,
+                        barangId: barangId,
+                        tipe: 'Masuk',
+                        qty: qty,
+                        keterangan: `Penerimaan dari ${poNo}`
+                    });
+                }
+            });
+            po.statusPenerimaan = 'Sudah Diterima';
+            alert('Barang masuk berhasil dicatat.');
+            showSection('resumeStock');
+        }
+        function populateFormStockKeluar() {
+            document.getElementById('skTgl').valueAsDate = new Date();
+            const sjSelect = document.getElementById('skRefSJ');
+            sjSelect.innerHTML = '<option value="">-- Pilih No. Surat Jalan --</option>';
+            const availableSJs = dataPengirimanMaterial.filter(sj => sj.statusStock !== 'Sudah Keluar');
+            availableSJs.forEach(sj => {
+                sjSelect.innerHTML += `<option value="${sj.no_sj}">${sj.no_sj} - ${sj.project}</option>`;
+            });
+            document.getElementById('skItemContainer').innerHTML = '';
+        }
+        function handleSJSelectionForStockOut() {
+            const sjNo = document.getElementById('skRefSJ').value;
+            const sj = dataPengirimanMaterial.find(s => s.no_sj === sjNo);
+            const container = document.getElementById('skItemContainer');
+             if (!sj) {
+                container.innerHTML = ''; return;
+            }
+            let tableHTML = `<h5 class="mt-3">Item Keluar</h5><table class="table table-bordered">
+                <thead class="table-light"><tr><th>Nama Barang</th><th>Qty Kirim</th></tr></thead><tbody>`;
+            sj.items.forEach(item => {
+                tableHTML += `<tr data-id="${item.id}" data-qty="${item.qty}"><td>${item.nama} - ${item.type}</td><td>${item.qty} ${item.satuan}</td></tr>`;
+            });
+            tableHTML += '</tbody></table>';
+            container.innerHTML = tableHTML;
+        }
+        function submitStockKeluar() {
+            const sjNo = document.getElementById('skRefSJ').value;
+            const sj = dataPengirimanMaterial.find(s => s.no_sj === sjNo);
+            if (!sj) return alert('Pilih Surat Jalan terlebih dahulu.');
+            const rows = document.querySelectorAll('#skItemContainer tbody tr');
+            rows.forEach(row => {
+                const qty = parseInt(row.dataset.qty);
+                const barangId = parseInt(row.dataset.id);
+                 dataStockTransactions.push({
+                    id: dataStockTransactions.length + 1,
+                    tanggal: document.getElementById('skTgl').value,
+                    barangId: barangId,
+                    tipe: 'Keluar',
+                    qty: qty,
+                    keterangan: `Pengiriman via ${sjNo}`
+                });
+            });
+            sj.statusStock = 'Sudah Keluar';
+            alert('Barang keluar berhasil dicatat.');
+            showSection('resumeStock');
+        }
+        function submitRetur() {
+            const barangId = parseInt(document.getElementById('returBarang').value);
+            const qty = parseInt(document.getElementById('returQty').value);
+            if (!barangId || !qty || qty <= 0) return alert('Pilih barang dan isi jumlah dengan benar.');
+            const newTrans = {
+                id: dataStockTransactions.length + 1,
+                tanggal: document.getElementById('returTgl').value,
+                barangId: barangId,
+                tipe: document.querySelector('input[name="returJenis"]:checked').value,
+                qty: qty,
+                keterangan: document.getElementById('returKet').value
+            };
+            dataStockTransactions.push(newTrans);
+            alert('Retur berhasil disimpan.');
+            showSection('resumeStock');
+        }
+        function updateTabelResumeStock() {
+            const tabelBody = document.querySelector("#tabelResumeStock tbody");
+            const select = document.getElementById('detailStockSelect');
+            tabelBody.innerHTML = '';
+            select.innerHTML = '<option value="">-- Pilih Barang untuk Lihat Detail --</option>';
+            dataBarang.forEach((barang, index) => {
+                const transactions = dataStockTransactions.filter(t => t.barangId === barang.id);
+                let stockAkhir = 0;
+                transactions.forEach(t => {
+                    if (['Awal', 'Masuk', 'Retur Masuk'].includes(t.tipe)) {
+                        stockAkhir += t.qty;
+                    } else { // Keluar, Retur Keluar
+                        stockAkhir -= t.qty;
+                    }
+                });
+                barang.stock = stockAkhir; // Update cache stock
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${index + 1}</td><td>${barang.nama}</td><td>${barang.type}</td><td><strong>${stockAkhir}</strong></td>`;
+                select.innerHTML += `<option value="${barang.id}">${barang.nama} - ${barang.type}</option>`;
+            });
+            showStockDetail('');
+        }
+        function showStockDetail(barangId) {
+            const tabelBody = document.querySelector("#tabelDetailStock tbody");
+            tabelBody.innerHTML = '';
+            if (!barangId) return;
+            const transactions = dataStockTransactions
+                .filter(t => t.barangId == parseInt(barangId))
+                .sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+            let saldo = 0;
+            transactions.forEach(t => {
+                let masuk = 0;
+                let keluar = 0;
+                if (['Awal', 'Masuk', 'Retur Masuk'].includes(t.tipe)) {
+                    masuk = t.qty;
+                    saldo += t.qty;
+                } else {
+                    keluar = t.qty;
+                    saldo -= t.qty;
+                }
+                const row = tabelBody.insertRow();
+                row.innerHTML = `<td>${t.tanggal}</td><td>${t.tipe}</td><td>${t.keterangan}</td>
+                    <td class="text-end text-primary">${masuk || ''}</td>
+                    <td class="text-end text-danger">${keluar || ''}</td>
+                    <td class="text-end fw-bold">${saldo}</td>`;
+            });
+        }
+
+        // --- INISIALISASI ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const functionsToExpose = { showSection, formatRupiah, updateDashboard, updateTabelBarang, tambahDataBarang, hapusDataBarang, tambahDataProject, tambahDataTools, updateTabelTools, hapusDataTools, tambahDataPeminjamTools, updateTabelPeminjamTools, hapusDataPeminjamTools, tambahSupplier, updateTabelSupplier, hapusDataSupplier, resetFormPermintaan, tambahBarangPermintaan, hapusBarangPermintaan, submitPermintaanBarang, updateTabelListPermintaan, lihatDetailPermintaan, resetFormPengiriman, tambahBarangPengiriman, hapusBarangPengiriman, submitPengirimanMaterial, updateTabelListPengiriman, lihatDetailPengiriman, updateTabelPraPO, toggleAllPraPO, buatDraftPO, populateFormPO, hitungTotalPO, submitPO, updateTabelListPO, lihatDetailPO, populateFormInvoice, updateInvoiceTotal, submitInvoiceData, updateTabelListInvoice, lihatDetailInvoice, updateTabelDaftarPO, populateFormPembayaran, kalkulasiPembayaran, submitPembayaran, updateTabelListPpn, updateTabelListPph, populateFormStock, submitStockAwal, populateFormStockMasuk, handlePOSelectionForStockIn, submitStockMasuk, populateFormStockKeluar, handleSJSelectionForStockOut, submitStockKeluar, submitRetur, updateTabelResumeStock, showStockDetail,
+            // --- EXPOSE FUNGSI BARU ---
+            tambahPenandatangan, updateTabelPenandatangan, hapusPenandatangan, populateFormPinjamTools, tambahItemPinjam, hapusItemPinjam, submitPinjamTools, updateTabelListPinjamTools, tandaiKembali, lihatDetailPinjam };
+            for(const funcName in functionsToExpose) { window[funcName] = functionsToExpose[funcName]; }
+            showSection('dashboard');
+        });
+    </script>
+</body>
+</html>
